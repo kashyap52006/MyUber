@@ -34,7 +34,7 @@ public class RideRequest {
     @DecimalMax(value = "180.0", message = "Drop longitude must be between -180 and 180")
     @NotNull(message = "Drop longitude is required")
     private Double dropLongitude;
-    @jakarta.validation.constraints.NotBlank(message = "Drop address is required")
+    @NotBlank(message = "Drop address is required")
     private String dropAddress;
 
 

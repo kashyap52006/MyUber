@@ -25,7 +25,7 @@ public class LocationController {
     public ResponseEntity<String>updateDriverLocation(
             @RequestBody DriverLocationRequest driverLocationRequest){
         locationService.updateDriverLocation(driverLocationRequest);
-        return ok("Driver Location updated");
+        return ResponseEntity.ok("Driver Location updated");
     }
     // Matching send when ride is requested
     @GetMapping("/drivers/nearby")

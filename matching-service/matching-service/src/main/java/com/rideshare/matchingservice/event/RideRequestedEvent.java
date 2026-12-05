@@ -11,7 +11,6 @@ Publish by ride service when a rider requests a ride
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-
 public class RideRequestedEvent {
 
 

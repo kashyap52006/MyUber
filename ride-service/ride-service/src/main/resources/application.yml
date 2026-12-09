@@ -3,6 +3,17 @@ server:
 spring:
   application:
     name: ride-service
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:not-configured}
+            client-secret: ${GOOGLE_CLIENT_SECRET:not-configured}
+            scope:
+              - openid
+              - profile
+              - email
 
   #MySQL Database
   datasource:
@@ -42,3 +53,6 @@ management:
     web:
       exposure:
         include: health, info
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}

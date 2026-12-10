@@ -13,9 +13,12 @@ import org.springframework.data.geo.Point;
 import org.springframework.data.redis.connection.RedisGeoCommands;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.Duration;
 
 @Service
 @Slf4j
@@ -26,25 +29,40 @@ public class LocationService {
 
     // Redis key for all driver locations
     private static final String DRIVER_GEO_KEY = "drivers:locations";
+    private static final String DRIVER_ONLINE_KEY_PREFIX = "drivers:online:";
+    private static final String DRIVER_LOCATION_FRESH_KEY_PREFIX = "drivers:location:fresh:";
+    private static final Duration ONLINE_LEASE = Duration.ofSeconds(30);
+    private static final Duration LOCATION_FRESHNESS = Duration.ofSeconds(15);
 
-    // Update driver location in Redis (called every 3 seconds by driver's app)
-    // Maps to Redis GEOADD command
-    public void updateDriverLocation(DriverLocationRequest driverLocationRequest) {
-        log.info("Updating location for driver: {}", driverLocationRequest.getDriverId());
+    public void setDriverOnline(String driverId) {
+        redisTemplate.opsForGeo().remove(DRIVER_GEO_KEY, driverId);
+        redisTemplate.delete(locationFreshnessKey(driverId));
+        redisTemplate.opsForValue().set(onlineKey(driverId), "true", ONLINE_LEASE);
+    }
+
+    // The browser renews this lease with a location update every five seconds.
+    public void updateDriverLocation(String driverId, DriverLocationRequest driverLocationRequest) {
+        if (!"true".equals(redisTemplate.opsForValue().get(onlineKey(driverId)))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Driver is not online");
+        }
+
+        log.info("Updating location for driver: {}", driverId);
 
         // Always longitude (X) first and latitude (Y) second
         Point driverPoint = new Point(
-                driverLocationRequest.getLongitude(),
-                driverLocationRequest.getLatitude()
+                driverLocationRequest.longitude(),
+                driverLocationRequest.latitude()
         );
 
         redisTemplate.opsForGeo().add(
                 DRIVER_GEO_KEY,
                 driverPoint,
-                driverLocationRequest.getDriverId()
+                driverId
         );
+        redisTemplate.opsForValue().set(locationFreshnessKey(driverId), "true", LOCATION_FRESHNESS);
+        redisTemplate.opsForValue().set(onlineKey(driverId), "true", ONLINE_LEASE);
 
-        log.info("Location updated for driver: {}", driverLocationRequest.getDriverId());
+        log.info("Location updated for driver: {}", driverId);
     }
 
     // Find nearby drivers within radius (called by matching service on ride request)
@@ -65,7 +83,6 @@ public class LocationService {
                                 .includeCoordinates()
                                 .includeDistance()
                                 .sortAscending()
-                                .limit(10)
                 );
 
         List<NearByDriverResponse> nearByDrivers = new ArrayList<>();
@@ -73,14 +90,15 @@ public class LocationService {
         if (results != null) {
             results.getContent().forEach(geoResult -> {
                 RedisGeoCommands.GeoLocation<String> location = geoResult.getContent();
-                nearByDrivers.add(
-                        new NearByDriverResponse(
-                                location.getName(),
-                                location.getPoint().getY(), // Latitude (Verify order against your DTO!)
-                                location.getPoint().getX(), // Longitude (Verify order against your DTO!)
-                                geoResult.getDistance().getValue()
-                        )
-                );
+                String driverId = location.getName();
+                if (isEligible(driverId)) {
+                    nearByDrivers.add(new NearByDriverResponse(
+                            driverId,
+                            location.getPoint().getY(),
+                            location.getPoint().getX(),
+                            geoResult.getDistance().getValue()
+                    ));
+                }
             });
         }
 
@@ -93,5 +111,20 @@ public class LocationService {
     public void removeDriver(String driverId) {
         log.info("Removing driver: {}", driverId);
         redisTemplate.opsForGeo().remove(DRIVER_GEO_KEY, driverId);
+        redisTemplate.delete(onlineKey(driverId));
+        redisTemplate.delete(locationFreshnessKey(driverId));
+    }
+
+    private boolean isEligible(String driverId) {
+        return "true".equals(redisTemplate.opsForValue().get(onlineKey(driverId)))
+                && "true".equals(redisTemplate.opsForValue().get(locationFreshnessKey(driverId)));
+    }
+
+    private String onlineKey(String driverId) {
+        return DRIVER_ONLINE_KEY_PREFIX + driverId;
+    }
+
+    private String locationFreshnessKey(String driverId) {
+        return DRIVER_LOCATION_FRESH_KEY_PREFIX + driverId;
     }
 }

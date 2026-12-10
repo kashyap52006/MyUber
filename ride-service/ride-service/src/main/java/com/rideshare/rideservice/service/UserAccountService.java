@@ -40,4 +40,16 @@ public class UserAccountService {
         user.setRole(role);
         return userAccountRepository.save(user);
     }
+
+    @Transactional
+    public UserAccount requireRole(OidcUser principal, UserRole requiredRole) {
+        UserAccount user = getOrCreate(principal);
+        if (user.getRole() != requiredRole) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "This action requires the " + requiredRole + " role"
+            );
+        }
+        return user;
+    }
 }

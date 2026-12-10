@@ -8,6 +8,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -22,8 +24,13 @@ public class AuthController {
     private final UserAccountService userAccountService;
 
     @GetMapping("/me")
-    public AuthUserResponse currentUser(@AuthenticationPrincipal OidcUser principal) {
-        return toResponse(userAccountService.getOrCreate(principal));
+    public ResponseEntity<AuthUserResponse> currentUser(
+            @AuthenticationPrincipal OidcUser principal
+    ) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(toResponse(userAccountService.getOrCreate(principal)));
     }
 
     @PutMapping("/role")

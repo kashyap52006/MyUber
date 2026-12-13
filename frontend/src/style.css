@@ -43,6 +43,18 @@ button:disabled {
   margin-bottom: 48px;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-label {
+  color: #687386;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .brand {
   color: #172033;
   font-size: 1.2rem;
@@ -90,6 +102,19 @@ h2 {
   border-top: 1px solid #e9ecf1;
 }
 
+.workflow {
+  display: grid;
+  gap: 22px;
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid #e9ecf1;
+}
+
+.workflow > .muted,
+.workflow > p {
+  margin: -12px 0 0;
+}
+
 .button-row {
   display: flex;
   flex-wrap: wrap;
@@ -132,6 +157,167 @@ h2 {
 .secondary-button:hover,
 .button-row button:hover {
   background: #dce2ee;
+}
+
+.ride-form,
+.ride-card,
+.offer-list {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid #e5e9f0;
+  border-radius: 16px;
+  background: #fbfcfe;
+}
+
+.ride-form h2,
+.ride-card h2,
+.offer-list h2 {
+  margin: 0;
+}
+
+.ride-form .muted {
+  margin: -8px 0 0;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  color: #455168;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #cfd6e2;
+  border-radius: 10px;
+  color: #172033;
+  background: #fff;
+  font: inherit;
+}
+
+input:focus {
+  border-color: #4a63d8;
+  outline: 3px solid rgb(74 99 216 / 14%);
+}
+
+.ride-summary {
+  display: grid;
+  gap: 10px;
+}
+
+.ride-summary p,
+.offer-card p {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  color: #263248;
+}
+
+.ride-summary p span,
+.offer-card p span {
+  color: #758094;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.ride-summary .fare {
+  display: block;
+  margin-top: 3px;
+  font-weight: 750;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-heading > span {
+  color: #687386;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.offer-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e3e7ed;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.inline-form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.inline-form label {
+  flex: 1 1 220px;
+}
+
+.otp-card {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 14px;
+  color: #1d2b53;
+  background: #edf1ff;
+}
+
+.otp-card span,
+.otp-card small {
+  color: #536075;
+}
+
+.otp-card strong {
+  font-size: 2rem;
+  letter-spacing: 0.2em;
+}
+
+.ride-history {
+  padding: 16px 0 0;
+  border-top: 1px solid #e9ecf1;
+}
+
+.ride-history summary {
+  color: #536075;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.history-item {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid #edf0f4;
+  color: #263248;
+  background: transparent;
+  text-align: left;
+}
+
+.history-item strong {
+  color: #687386;
+  font-size: 0.75rem;
 }
 
 .quiet-button {
@@ -178,4 +364,20 @@ footer {
   color: #7d8796;
   font-size: 0.85rem;
   text-align: center;
+}
+
+@media (max-width: 560px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    border-radius: 18px;
+  }
+
+  .ride-form,
+  .ride-card,
+  .offer-list {
+    padding: 16px;
+  }
 }

@@ -50,6 +50,8 @@ npm run dev
 
 Open `http://localhost:5173`. The Vite development server proxies API and OAuth requests to `ride-service` on port 8083. Browser geolocation works on localhost; production requires HTTPS.
 
+The rider screen asks for pickup permission when **Find a ride** is clicked and takes destination latitude/longitude plus a display label. The driver screen uses SSE for incoming offers and provides accept/decline and OTP start-code controls. Run frontend checks with `npm test` and `npm run build`.
+
 ## API
 
 **location-service**
@@ -89,6 +91,6 @@ Send location updates every five seconds while online and after location permiss
 
 ## Known Issues
 
-- Browser screens for rider requests and driver offer actions are not implemented yet.
+- The rider enters destination coordinates and a label manually; no map or address geocoder is configured.
 - SSE connections and notifications are in-memory; run a single `ride-service` instance for this MVP.
 - Database credentials are hardcoded for local development.

@@ -42,7 +42,7 @@ spring:
       properties:
         spring.json.trusted.packages: com.rideshare.rideservice.event
         spring.json.use.type.headers: false
-        spring.json.value.default.type: com.rideshare.rideservice.event.RideMatchedEvent
+        spring.json.value.default.type: com.rideshare.rideservice.event.RideDispatchEvent
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer

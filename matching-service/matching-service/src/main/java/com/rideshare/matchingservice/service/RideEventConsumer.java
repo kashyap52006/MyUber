@@ -27,7 +27,7 @@ public class RideEventConsumer {
     )
     public void consumeRideRequestedEvent(RideRequestedEvent event){
         try{
-            matchingService.matchDriverForRide(event);
+            matchingService.matchDriversForRide(event);
         }
         catch (Exception e){
             log.error("Error processing ride request: {} - {}",

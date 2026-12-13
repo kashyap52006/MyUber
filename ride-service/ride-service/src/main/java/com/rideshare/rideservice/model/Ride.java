@@ -9,6 +9,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "rides")
 @Data
@@ -54,7 +55,13 @@ public class Ride {
     private double estimatedFare;
     private double actualFare;
 
-    //Time stemps
+    private LocalDateTime matchingExpiresAt;
+
+    private String startOtpHash;
+
+    @Column(nullable = false)
+    private int otpFailedAttempts;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
     @UpdateTimestamp

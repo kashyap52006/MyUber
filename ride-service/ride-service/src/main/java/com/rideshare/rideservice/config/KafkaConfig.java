@@ -18,13 +18,11 @@ public class KafkaConfig {
                 .replicas(1)
                 .build();
     }
-    // Topic where matching service publishes match results
-    // ride service subscribers to this topic
+    // Matching service publishes the complete set of nearby driver offers.
 
     @Bean
-    public NewTopic rideMatchedTopic()
-    {
-        return TopicBuilder.name("ride.matched")
+    public NewTopic rideDispatchTopic() {
+        return TopicBuilder.name("ride.dispatch")
                 .partitions(3)
                 .replicas(1)
                 .build();

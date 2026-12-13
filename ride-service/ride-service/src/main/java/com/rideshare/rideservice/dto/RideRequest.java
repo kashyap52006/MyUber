@@ -1,8 +1,8 @@
 package com.rideshare.rideservice.dto;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,9 +12,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RideRequest {
-
-    @NotBlank(message = "rider id is required")
-    private String riderId;
 
     @DecimalMin(value = "-90.0", message = "Pickup latitude must be between -90 and 90")
     @DecimalMax(value = "90.0", message = "Pickup latitude must be between -90 and 90")

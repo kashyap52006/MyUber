@@ -16,8 +16,10 @@ A ride-sharing backend built as three Spring Boot microservices that talk throug
 
 1. Drivers send their location to `location-service`.
 2. A rider requests a ride through `ride-service`, which publishes `ride.requested`.
-3. `matching-service` finds nearby drivers and publishes `ride.matched`.
-4. `ride-service` updates the ride.
+3. `matching-service` finds every online driver with a fresh location within 5 km and publishes one `ride.dispatch` event.
+4. `ride-service` persists the driver offers and sends them over Server-Sent Events (SSE). The first driver to accept wins through a conditional database update.
+5. Offers expire after 30 seconds; if no driver accepts (or no drivers are nearby), the rider receives a no-driver status.
+6. After acceptance, a six-digit start code is sent only to the rider. The assigned driver enters it to start; the rider completes the ride.
 
 ## Prerequisites
 
@@ -71,17 +73,22 @@ Send location updates every five seconds while online and after location permiss
 
 **ride-service**
 
-| Method | Endpoint                           | Description          |
-|--------|------------------------------------|----------------------|
-| POST   | `/api/v1/rides/request`            | Request a ride       |
-| GET    | `/api/v1/rides/{rideId}`           | Get a ride           |
-| GET    | `/api/v1/rides/rider/{riderId}`    | List a rider's rides |
-| GET    | `/api/v1/rides/{rideId}/start`     | Start ride           |
-| GET    | `/api/v1/rides/{rideId}/complete`  | Complete ride        |
-| GET    | `/api/v1/rides/{rideId}/cancel`    | Cancel ride          |
+| Method | Endpoint                                  | Role   | Description |
+|--------|-------------------------------------------|--------|-------------|
+| POST   | `/api/v1/rides/request`                   | Rider  | Request a ride (rider ID comes from sign-in) |
+| GET    | `/api/v1/rides/mine`                      | Rider  | List the signed-in rider's rides |
+| GET    | `/api/v1/rides/{rideId}`                  | Either | Get a ride as its rider or assigned driver |
+| GET    | `/api/v1/riders/me/rides/stream`          | Rider  | Receive ride status and start-code updates over SSE |
+| GET    | `/api/v1/drivers/me/offers/stream`        | Driver | Receive ride offers over SSE |
+| GET    | `/api/v1/drivers/me/offers`               | Driver | List pending offers after reconnecting |
+| POST   | `/api/v1/rides/{rideId}/accept`           | Driver | Accept an offered ride; first acceptance wins |
+| POST   | `/api/v1/rides/{rideId}/decline`          | Driver | Decline an offered ride |
+| POST   | `/api/v1/rides/{rideId}/start`            | Driver | Start with `{"otp":"123456"}` |
+| POST   | `/api/v1/rides/{rideId}/complete`         | Rider  | Complete a started ride |
+| POST   | `/api/v1/rides/{rideId}/cancel`           | Rider  | Cancel before ride completion |
 
 ## Known Issues
 
-- Spring Boot versions differ between services (4.0.0 vs 4.1.2).
-- Ride actions use `GET` instead of `PUT`/`PATCH`.
+- Browser screens for rider requests and driver offer actions are not implemented yet.
+- SSE connections and notifications are in-memory; run a single `ride-service` instance for this MVP.
 - Database credentials are hardcoded for local development.

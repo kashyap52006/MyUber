@@ -7,6 +7,11 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+  kafka:
+    admin:
+      auto-create: false
+    listener:
+      auto-startup: false
   security:
     oauth2:
       client:

@@ -7,6 +7,11 @@ out/
 frontend/node_modules/
 frontend/dist/
 
+# Deployment secrets
+.env
+.env.*
+!.env.example
+
 # Maven build outputs
 target/
 !.mvn/wrapper/maven-wrapper.jar

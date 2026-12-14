@@ -1,0 +1,7 @@
+.git
+.idea
+.env
+**/target
+**/node_modules
+**/dist
+**/.mvn/wrapper/maven-wrapper.jar

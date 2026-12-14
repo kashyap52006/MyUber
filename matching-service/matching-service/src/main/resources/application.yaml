@@ -7,7 +7,7 @@ spring:
 
   #Kafka Consumer
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
       group-id: matching-service-group
       auto-offset-reset: earliest
@@ -32,7 +32,7 @@ spring:
 #Location Service URL
 location:
   service:
-    url: http://localhost:8082
+    url: ${LOCATION_SERVICE_URL:http://localhost:8082}
 
 #Actuator
 management:

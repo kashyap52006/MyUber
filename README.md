@@ -52,6 +52,17 @@ Open `http://localhost:5173`. The Vite development server proxies API and OAuth 
 
 The rider screen asks for pickup permission when **Find a ride** is clicked and takes destination latitude/longitude plus a display label. The driver screen uses SSE for incoming offers and provides accept/decline and OTP start-code controls. Run frontend checks with `npm test` and `npm run build`.
 
+## VPS deployment
+
+The production Compose file builds all three Spring services and the frontend, keeps MySQL/Redis/Kafka private to the Compose network, and exposes only Caddy on ports 80 and 443. Caddy serves the frontend, proxies API/OAuth/SSE requests to `ride-service`, and obtains HTTPS certificates automatically.
+
+1. Point a domain's DNS A record to the VPS address. Allow inbound TCP ports 80 and 443 in the VPS firewall; UDP 443 enables HTTP/3.
+2. On the VPS, install Docker Engine with the Compose plugin, clone this repository, and create `.env` from `.env.example`. Set the domain, ACME email, Google OAuth credentials, and strong unique database passwords; restrict the file with `chmod 600 .env`. Do not commit `.env`.
+3. In Google OAuth settings, add `https://YOUR_DOMAIN/login/oauth2/code/google` as an authorized redirect URI.
+4. Start the stack with `docker compose -f docker-compose.prod.yml up -d --build` and check `docker compose -f docker-compose.prod.yml ps` and `docker compose -f docker-compose.prod.yml logs`.
+
+To validate Compose configuration before deployment, run `docker compose --env-file .env.example -f docker-compose.prod.yml config --quiet`. Replace the example values with real settings in the untracked `.env` before starting the services. The same VPS approach is intended for a single ride-service instance; SSE state is currently in memory.
+
 ## API
 
 **location-service**
@@ -93,4 +104,3 @@ Send location updates every five seconds while online and after location permiss
 
 - The rider enters destination coordinates and a label manually; no map or address geocoder is configured.
 - SSE connections and notifications are in-memory; run a single `ride-service` instance for this MVP.
-- Database credentials are hardcoded for local development.
